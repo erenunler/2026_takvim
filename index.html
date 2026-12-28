@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Çift Anadal Programı</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body {
+  font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.5;
+  background: #09090b; color: #e4e4e7; min-height: 100vh; padding: 16px;
+}
+@media (min-width: 768px) { body { padding: 32px; } }
+
+/* Renkler: tüm hücreler, rozetler ve seçim düğmeleri buradan beslenir */
+[data-renk="mor"]       { --c: 168,85,247;  --acik: #e9d5ff; --vurgu: #c084fc; }
+[data-renk="kirmizi"]   { --c: 239,68,68;   --acik: #fecaca; --vurgu: #f87171; }
+[data-renk="mavi"]      { --c: 59,130,246;  --acik: #bfdbfe; --vurgu: #60a5fa; }
+[data-renk="sari"]      { --c: 234,179,8;   --acik: #fef08a; --vurgu: #facc15; }
+[data-renk="yesil"]     { --c: 34,197,94;   --acik: #bbf7d0; --vurgu: #4ade80; }
+[data-renk="turuncu"]   { --c: 249,115,22;  --acik: #fed7aa; --vurgu: #fb923c; }
+[data-renk="camgobegi"] { --c: 6,182,212;   --acik: #a5f3fc; --vurgu: #22d3ee; }
+[data-renk="gri"]       { --c: 113,113,122; --acik: #e4e4e7; --vurgu: #a1a1aa; }
+
+.kart {
+  max-width: 1280px; margin: 0 auto; background: #18181b; border-radius: 12px; overflow: hidden;
+  border: 1px solid rgba(168,85,247,.3);
+  box-shadow: 0 0 15px rgba(168,85,247,.3), inset 0 0 10px rgba(168,85,247,.1);
+}
+.ust {
+  text-align: center; padding: 32px;
+  background: radial-gradient(ellipse 380px 180px at 50% 0, rgba(147,51,234,.25), transparent);
+}
+h1, h2 {
+  font-weight: 700; letter-spacing: -.025em; line-height: 1.2; color: transparent;
+  background: linear-gradient(to right, #c084fc, #d946ef);
+  -webkit-background-clip: text; background-clip: text;
+  text-shadow: 0 0 10px rgba(168,85,247,.6), 0 0 20px rgba(168,85,247,.4);
+}
+h1 { font-size: clamp(26px, 4vw, 36px); margin-bottom: 8px; }
+h2 { font-size: clamp(22px, 3vw, 30px); margin-bottom: 4px; }
+.altyazi { color: #a1a1aa; display: inline-block; padding: 2px 8px; border-radius: 6px; }
+section { border-top: 1px solid rgba(168,85,247,.3); padding: 32px 24px 24px; }
+.baslik { text-align: center; margin-bottom: 24px; }
+
+/* Araç çubuğu ve düğmeler */
+.arac { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin-top: 20px; }
+.ipucu { width: 100%; font-size: 13px; color: #d8b4fe; }
+button {
+  font: inherit; font-size: 13px; font-weight: 500; color: #e9d5ff; cursor: pointer;
+  padding: 8px 14px; border-radius: 8px;
+  background: rgba(168,85,247,.12); border: 1px solid rgba(168,85,247,.4);
+}
+button:hover { background: rgba(168,85,247,.25); }
+button.ana { background: #7e22ce; border-color: #a855f7; color: #fff; }
+button.ana:hover { background: #9333ea; }
+button.tehlike { color: #fecaca; background: rgba(239,68,68,.1); border-color: rgba(239,68,68,.4); }
+button.tehlike:hover { background: rgba(239,68,68,.25); }
+:focus-visible { outline: 2px solid #c084fc; outline-offset: 2px; }
+body:not(.duzenleme) .sadece-duzen { display: none; }
+.ekle-satir { text-align: center; margin-top: 16px; }
+
+/* Tablolar */
+.kaydir { overflow-x: auto; }
+table { width: 100%; min-width: 1000px; border-collapse: collapse; table-layout: fixed; }
+#programTablo { min-width: 1130px; }
+th {
+  padding: 16px 12px; font-weight: 600; text-align: center; color: #d8b4fe;
+  background: rgba(9,9,11,.5); border: 1px solid rgba(168,85,247,.2);
+}
+td {
+  padding: 12px; text-align: center; vertical-align: top; overflow-wrap: break-word;
+  border: 1px solid rgba(168,85,247,.2);
+}
+td.yan { background: rgba(9,9,11,.3); vertical-align: middle; }
+td.yan b, td b { display: block; color: #fafafa; }
+td.orta { vertical-align: middle; }
+.mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #c084fc; margin-top: 4px; }
+.gun-tarih { font-family: ui-monospace, Consolas, monospace; font-size: 10px; color: #c084fc; margin-bottom: 8px; }
+.tire { color: #3f3f46; font-family: ui-monospace, Consolas, monospace; }
+.duzenleme .tire { color: #a855f7; }
+
+td.dolu {
+  border-color: rgba(var(--c),.4); background: rgba(var(--c),.07);
+  box-shadow: 0 0 15px rgba(var(--c),.25), inset 0 0 10px rgba(var(--c),.1);
+}
+.ad { font-weight: 600; color: var(--acik); }
+.alt { font-size: 12px; color: #a1a1aa; margin-top: 4px; }
+.rozet {
+  display: inline-block; font-size: 10px; font-weight: 500; color: var(--vurgu);
+  margin-top: 4px; padding: 2px 8px; border-radius: 99px;
+  border: 1px solid rgba(var(--c),.3); background: rgba(var(--c),.1);
+}
+td[data-renk="kirmizi"] .ad { text-shadow: 0 0 6px rgba(252,165,165,.6); }
+td[data-renk="kirmizi"] .alt { color: #fecaca; }
+td[data-renk="kirmizi"] .rozet { border: 0; background: none; padding: 0; }
+td hr { border: 0; border-top: 1px solid rgba(var(--c),.3); margin: 8px 0; }
+
+.tikla { cursor: pointer; }
+td.tikla:hover, tr.tikla:hover td, .altyazi.tikla:hover { background: rgba(168,85,247,.18); }
+.altyazi.tikla { border: 1px dashed rgba(168,85,247,.5); }
+
+/* Renk açıklamaları */
+.aciklama {
+  display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: center; padding: 16px;
+  background: rgba(9,9,11,.8); border-top: 1px solid rgba(168,85,247,.3);
+}
+.aciklama div { display: flex; align-items: center; gap: 8px; color: #d4d4d8; }
+.nokta {
+  width: 12px; height: 12px; border-radius: 50%; flex: none;
+  background: rgba(var(--c),.3); border: 1px solid rgb(var(--c)); box-shadow: 0 0 8px rgba(var(--c),.4);
+}
+
+/* Düzenleme penceresi */
+dialog {
+  margin: auto; width: min(560px, calc(100vw - 24px)); max-height: 90vh; overflow-y: auto;
+  background: #18181b; color: #e4e4e7; border-radius: 12px;
+  border: 1px solid rgba(168,85,247,.5); box-shadow: 0 0 40px rgba(168,85,247,.35);
+}
+dialog::backdrop { background: rgba(0,0,0,.75); }
+dialog form { padding: 20px; }
+dialog h3 { font-size: 17px; color: #e9d5ff; margin-bottom: 16px; }
+.grup {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0;
+  border: 1px solid rgba(168,85,247,.25); border-radius: 10px; padding: 14px; margin-bottom: 12px;
+}
+.alan { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.genis { grid-column: 1 / -1; }
+.etiket { font-size: 12px; color: #a1a1aa; }
+input, select, textarea {
+  font: inherit; font-size: 16px; color: #fafafa; width: 100%; padding: 8px 10px;
+  background: #09090b; border: 1px solid #3f3f46; border-radius: 8px;
+}
+textarea { resize: vertical; min-height: 70px; }
+.renk-sira { display: flex; flex-wrap: wrap; gap: 8px; }
+.renk-sec { position: relative; cursor: pointer; }
+.renk-sec input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cip {
+  display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 99px;
+  font-size: 13px; color: #a1a1aa; border: 1px solid #3f3f46;
+}
+.renk-sec input:checked + .cip {
+  color: var(--acik); border-color: rgb(var(--c)); background: rgba(var(--c),.15);
+  box-shadow: 0 0 12px rgba(var(--c),.3);
+}
+.renk-sec input:focus-visible + .cip { outline: 2px solid #c084fc; outline-offset: 2px; }
+.grup > button { grid-column: 1 / -1; justify-self: start; }
+.pencere-alt { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.pencere-alt .bosluk { flex: 1; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #18181b; }
+::-webkit-scrollbar-thumb { background: #6b21a8; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #9333ea; }
+</style>
+</head>
+<body>
+
+<main class="kart">
+  <header class="ust">
+    <h1>2026 - 2027 Güz Dönemi Ders Programı</h1>
+    <p class="altyazi">Biyomedikal ve Bilişim Sistemleri Mühendisliği</p>
+    <div class="arac">
+      <button type="button" class="ana" id="duzenleDugme">Düzenle</button>
+      <button type="button" class="sadece-duzen" id="indirDugme">Yedek indir</button>
+      <button type="button" class="sadece-duzen" id="yukleDugme">Yedek yükle</button>
+      <button type="button" class="sadece-duzen tehlike" id="sifirlaDugme">Sıfırla</button>
+      <input type="file" id="dosya" accept=".json,application/json" hidden>
+      <p class="ipucu sadece-duzen">Değiştirmek istediğin hücreye tıkla. Saatlere, haftalara ve tarih aralıklarına da tıklayabilirsin.</p>
+    </div>
+  </header>
+
+  <section>
+    <div class="kaydir">
+      <table id="programTablo">
+        <thead><tr>
+          <th style="width:96px">SAAT</th>
+          <th>PAZARTESİ</th><th>SALI</th><th>ÇARŞAMBA</th><th>PERŞEMBE</th><th>CUMA</th><th>CUMARTESİ</th><th>PAZAR</th>
+        </tr></thead>
+        <tbody id="programGovde"></tbody>
+      </table>
+    </div>
+    <div class="ekle-satir sadece-duzen"><button type="button" id="saatEkle">+ Saat ekle</button></div>
+  </section>
+
+  <section>
+    <div class="baslik"><h2>Vize Takvimi</h2><p class="altyazi" id="vizeAlt"></p></div>
+    <div class="kaydir">
+      <table>
+        <thead><tr>
+          <th style="width:112px">HAFTA</th>
+          <th>PAZARTESİ</th><th>SALI</th><th>ÇARŞAMBA</th><th>PERŞEMBE</th><th>CUMA</th>
+        </tr></thead>
+        <tbody id="vizeGovde"></tbody>
+      </table>
+    </div>
+    <div class="ekle-satir sadece-duzen"><button type="button" id="vizeHaftaEkle">+ Hafta ekle</button></div>
+  </section>
+
+  <section>
+    <div class="baslik"><h2>Projeler</h2><p class="altyazi">2026 - 2027 Güz Dönemi Ders Projeleri</p></div>
+    <div class="kaydir">
+      <table>
+        <thead><tr>
+          <th style="width:224px">DERS</th><th>PROJE KONUSU</th><th style="width:160px">EKİP</th>
+          <th style="width:128px">SON TARİH</th><th style="width:128px">DURUM</th><th>NOTLAR</th>
+        </tr></thead>
+        <tbody id="projeGovde"></tbody>
+      </table>
+    </div>
+    <div class="ekle-satir sadece-duzen"><button type="button" id="projeEkle">+ Proje ekle</button></div>
+  </section>
+
+  <section>
+    <div class="baslik"><h2>Final Takvimi</h2><p class="altyazi" id="finalAlt"></p></div>
+    <div class="kaydir">
+      <table>
+        <thead><tr>
+          <th style="width:112px">HAFTA</th>
+          <th>PAZARTESİ</th><th>SALI</th><th>ÇARŞAMBA</th><th>PERŞEMBE</th><th>CUMA</th>
+        </tr></thead>
+        <tbody id="finalGovde"></tbody>
+      </table>
+    </div>
+    <div class="ekle-satir sadece-duzen"><button type="button" id="finalHaftaEkle">+ Hafta ekle</button></div>
+  </section>
+
+  <footer class="aciklama" id="aciklama"></footer>
+</main>
+
+<dialog id="pencere">
+  <form id="form">
+    <h3 id="pencereBaslik"></h3>
+    <div id="pencereGovde"></div>
+    <button type="button" id="pencereEkle"></button>
+    <div class="pencere-alt">
+      <button type="button" class="tehlike" id="pencereSil">Sil</button>
+      <span class="bosluk"></span>
+      <button type="button" id="pencereVazgec">Vazgeç</button>
+      <button type="submit" class="ana">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+<datalist id="dersler"></datalist>
+
+<script>
+/* ========== 1. AYARLAR ========== */
+const ANAHTAR = 'ders-programi-v1';
+const GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+
+const RENKLER = {
+  kirmizi: 'Çakışan Dersler',
+  mor: 'Normal Dersler',
+  mavi: 'Laboratuvar Dersler',
+  sari: 'Antrenmanlar',
+  yesil: 'Biyomedikal Mühendisliği Sınavları',
+  turuncu: 'Bilişim Sistemleri Mühendisliği Sınavları',
+  camgobegi: 'Aynı Gün İki Sınav'
+};
+// Bir hücrede birden fazla kayıt olunca hücre otomatik bu renge döner
+const COKLU_RENK = { program: 'kirmizi', sinav: 'camgobegi' };
+const DURUMLAR = { 'Başlanmadı': 'gri', 'Devam Ediyor': 'sari', 'Teslim Edildi': 'yesil' };
+
+const ALANLAR = {
+  program: [
+    { anahtar: 'ad', etiket: 'Ders / etkinlik', genis: true, liste: true, zorunlu: true },
+    { anahtar: 'hoca', etiket: 'Öğretim üyesi / açıklama' },
+    { anahtar: 'yer', etiket: 'Derslik' },
+    { anahtar: 'renk', etiket: 'Renk', tur: 'renk', secenekler: ['mor', 'mavi', 'sari'] }
+  ],
+  sinav: [
+    { anahtar: 'ad', etiket: 'Ders', genis: true, liste: true, zorunlu: true },
+    { anahtar: 'saat', etiket: 'Sınav saati', tur: 'time' },
+    { anahtar: 'yer', etiket: 'Derslik (ör: 1047-1050)' },
+    { anahtar: 'not', etiket: 'Alınan not (sonra girebilirsin)', genis: true },
+    { anahtar: 'renk', etiket: 'Renk', tur: 'renk', secenekler: ['yesil', 'turuncu'] }
+  ],
+  proje: [
+    { anahtar: 'ders', etiket: 'Ders', genis: true, liste: true, zorunlu: true },
+    { anahtar: 'hoca', etiket: 'Öğretim üyesi', genis: true },
+    { anahtar: 'konu', etiket: 'Proje konusu', genis: true },
+    { anahtar: 'aciklama', etiket: 'Kısa açıklama', genis: true },
+    { anahtar: 'ekip', etiket: 'Ekip', genis: true },
+    { anahtar: 'tarih', etiket: 'Son tarih', tur: 'date' },
+    { anahtar: 'saat', etiket: 'Son saat', tur: 'time' },
+    { anahtar: 'durum', etiket: 'Durum', tur: 'select', secenekler: Object.keys(DURUMLAR), genis: true },
+    { anahtar: 'notlar', etiket: 'Notlar', tur: 'textarea', genis: true }
+  ]
+};
+
+/* ========== 2. BAŞLANGIÇ VERİSİ ========== */
+const VARSAYILAN = (() => {
+  const d = (ad, hoca, yer, renk = 'mor') => ({ ad, hoca, yer, renk });
+  const WEB = d('Web Tasarımı', 'Dr. Öğr. Üyesi Önder YAKUT', '1036');
+  const WEB_LAB = { ...WEB, yer: 'Z023', renk: 'mavi' };
+  const TIBBI = d('Tıbbi Görüntüleme', 'Öğr. Gör. Ahmet KARAYEL', 'Z028');
+  const ELEKTRONIK = d('Elektronik 1 Laboratuvar Asistanlığı', '', 'Z004', 'mavi');
+  const NANO = d('Nanoteknolojiye Giriş', 'Dr. Öğr. Üyesi Mohammad Reza GHAFFARLOU', '1047');
+  const ISTATISTIK = d('İstatistik ve Olasılık', 'Arş. Gör. Dr. İrem ÇAY', '1047');
+  const SINYAL = d('Sinyal İşleme', 'Doç. Dr. Ersoy KELEBEKLER', '1047');
+  const SINYAL_LAB = { ...SINYAL, yer: 'Z004', renk: 'mavi' };
+  const MEKANIK = d('Mühendislik Mekaniği I', 'Doç. Dr. İbrahim MUTLU', '1050');
+  const YONETIM = d('Yönetim ve Organizasyon', 'Prof. Dr. Ceylan Gazi UÇKUNŞ', '1036');
+  const ENSTRUMAN = d('Biyomedikal Enstrümantasyon', 'Prof. Dr. Emine BOLAT', '1047');
+  const ENSTRUMAN_LAB = { ...ENSTRUMAN, renk: 'mavi' };
+  const ROBOTIK = d('Robotik ve Medikal Uygulamaları', 'Prof. Dr. Serdar KÜÇÜK', '1047');
+  const ISLETME = d('İşletme Ekonomisi', 'Öğr. Gör. Dr. Kerem ÇOLAK', '1044');
+  const ANALIZ = d('Bilişim Sistemleri Analizi ve Tasarımı', 'Öğr. Gör. Alper METİN', '1035');
+  const PULL = d('PULL DAY', 'Sırt + Biceps', 'Warm-Up', 'sari');
+  const PUSH = d('PUSH DAY', 'Göğüs + Triceps', 'Warm-Up', 'sari');
+  const LEG = d('LEG DAY', 'Quads + Deltoids', 'Warm-Up', 'sari');
+  const ARMS = d('ARMS DAY', 'Biceps + Triceps + Deltoids', 'Warm-Up', 'sari');
+
+  const s = (bas, bit, ...gunler) => ({ bas, bit, gunler });
+  const x = (ad, saat, yer, renk, not = '') => ({ ad, saat, yer, renk, not });
+  const p = (ders, hoca, ekip = '') =>
+    ({ ders, hoca, konu: '', aciklama: '', ekip, tarih: '', saat: '', durum: 'Başlanmadı', notlar: '' });
+
+  return {
+    program: [
+      s('09:00', '10:00', [WEB, TIBBI], [NANO], [ISTATISTIK], [SINYAL_LAB], [MEKANIK], [], []),
+      s('10:00', '11:00', [WEB, TIBBI, ELEKTRONIK], [NANO], [ISTATISTIK], [SINYAL_LAB], [YONETIM, MEKANIK], [], []),
+      s('11:00', '12:00', [WEB_LAB, TIBBI, ELEKTRONIK], [NANO], [ISTATISTIK], [], [YONETIM, MEKANIK], [], []),
+      s('12:00', '13:00', [WEB_LAB], [], [], [], [], [], []),
+      s('13:00', '14:00', [ENSTRUMAN_LAB], [ROBOTIK, ISLETME], [], [SINYAL], [], [], []),
+      s('14:00', '15:00', [ENSTRUMAN_LAB], [ROBOTIK, ISLETME], [ANALIZ], [SINYAL], [], [], []),
+      s('15:00', '16:00', [ENSTRUMAN], [], [ANALIZ], [], [], [], []),
+      s('16:00', '17:00', [ENSTRUMAN], [], [ANALIZ], [], [], [], []),
+      s('17:00', '18:00', [], [], [], [], [], [], []),
+      s('18:00', '19:00', [], [], [], [], [], [PUSH], [ARMS]),
+      s('19:00', '20:00', [], [], [], [], [], [PUSH], [ARMS]),
+      s('21:00', '23:00', [PULL], [PUSH], [], [LEG], [PULL], [], [])
+    ],
+    vize: {
+      aralik: '9 Kasım – 4 Aralık 2026',
+      haftalar: [
+        { ad: '3. HAFTA', baslangic: '2026-11-23', gunler: [
+          [x('Tıbbi Görüntüleme', '10:30', '1050', 'yesil', '87')],
+          [x('Nanoteknolojiye Giriş', '09:00', '1050', 'yesil')],
+          [x('İşletme Ekonomisi', '12:00', '1040-1041-1044', 'turuncu')],
+          [x('Sinyal İşleme', '11:40', '1047-1050-1055', 'yesil')],
+          [x('Yönetim ve Organizasyon', '14:20', '1040-1044', 'turuncu')]
+        ] },
+        { ad: '4. HAFTA', baslangic: '2026-11-30', gunler: [
+          [x('Biyomedikal Enstrümantasyon', '15:40', '1047-1050', 'yesil')],
+          [],
+          [x('İstatistik ve Olasılık', '12:00', '1047-1050', 'yesil')],
+          [x('Bilişim Sistemleri Analizi ve Tasarımı', '13:00', '1036-1040-1041', 'turuncu'),
+           x('Bağımlılık ve Bağımlılıkla Mücadele', '15:40', '1055', 'yesil')],
+          [x('Mühendislik Mekaniği I', '14:20', '1045-1047-1050-1055', 'yesil')]
+        ] }
+      ]
+    },
+    projeler: [
+      p('Web Tasarımı', 'Dr. Öğr. Üyesi Önder YAKUT'),
+      p('Nanoteknolojiye Giriş', 'Dr. Öğr. Üyesi Mohammad Reza GHAFFARLOU', 'Edanur Fidan, Özgür Çevik'),
+      p('Yönetim ve Organizasyon', 'Prof. Dr. Ceylan Gazi UÇKUNŞ'),
+      p('Robotik ve Medikal Uygulamaları', 'Prof. Dr. Serdar KÜÇÜK'),
+      p('Biyomedikal Enstrümantasyon', 'Prof. Dr. Emine BOLAT'),
+      p('Bilişim Sistemleri Analizi ve Tasarımı', 'Öğr. Gör. Alper METİN'),
+      p('Yazılım Geliştirme Laboratuvarı - 1', '', 'Yekta Köktürk')
+    ],
+    final: {
+      aralik: '',
+      haftalar: [
+        { ad: '1. HAFTA', baslangic: '', gunler: [[], [], [], [], []] },
+        { ad: '2. HAFTA', baslangic: '', gunler: [[], [], [], [], []] }
+      ]
+    }
+  };
+})();
+
+/* ========== 3. KAYIT KATMANI (veritabanına geçerken sadece burası değişir) ========== */
+let veri = null;
+let duzenle = false;
+
+const gecerli = v => !!v && Array.isArray(v.program) && Array.isArray(v.projeler)
+  && Array.isArray(v.vize?.haftalar) && Array.isArray(v.final?.haftalar);
+
+async function yukle() {
+  try {
+    const k = JSON.parse(localStorage.getItem(ANAHTAR));
+    if (gecerli(k)) return k;
+  } catch {}
+  try {
+    const cevap = await fetch('veri.json', { cache: 'no-store' });
+    if (cevap.ok) {
+      const k = await cevap.json();
+      if (gecerli(k)) return k;
+    }
+  } catch {}
+  return JSON.parse(JSON.stringify(VARSAYILAN));
+}
+
+function kaydet() {
+  try {
+    localStorage.setItem(ANAHTAR, JSON.stringify(veri));
+  } catch {
+    alert('Tarayıcı kayda izin vermedi. Değişiklikleri kaybetmemek için "Yedek indir" düğmesini kullan.');
+  }
+  ciz();
+}
+
+/* ========== 4. YARDIMCILAR ========== */
+const $ = id => document.getElementById(id);
+const el = (etiket, sinif, metin) => {
+  const e = document.createElement(etiket);
+  if (sinif) e.className = sinif;
+  if (metin != null) e.textContent = metin;
+  return e;
+};
+const dugme = (metin, sinif, tik) => {
+  const b = el('button', sinif, metin);
+  b.type = 'button';
+  b.onclick = tik;
+  return b;
+};
+function tiklanir(e, ac) {
+  e.classList.toggle('tikla', duzenle);
+  if (duzenle) {
+    e.tabIndex = 0;
+    e.onclick = ac;
+    e.onkeydown = o => {
+      if (o.key === 'Enter' || o.key === ' ') { o.preventDefault(); ac(); }
+    };
+  } else {
+    e.removeAttribute('tabindex');
+    e.onclick = e.onkeydown = null;
+  }
+}
+
+const iki = n => String(n).padStart(2, '0');
+const tarihOku = iso => { const [y, a, g] = iso.split('-').map(Number); return new Date(y, a - 1, g); };
+const tarihYaz = t => `${t.getFullYear()}-${iki(t.getMonth() + 1)}-${iki(t.getDate())}`;
+const gunEkle = (iso, n) => { const t = tarihOku(iso); t.setDate(t.getDate() + n); return tarihYaz(t); };
+const pazartesiyeCek = iso => iso ? gunEkle(iso, -((tarihOku(iso).getDay() + 6) % 7)) : '';
+const noktali = iso => iso.split('-').reverse().join('.');
+const uzunTarih = iso => tarihOku(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+const haftaAraligi = iso => iso
+  ? `${noktali(iso).slice(0, 5)} – ${noktali(gunEkle(iso, 4)).slice(0, 5)}` : '--.-- – --.--';
+
+function aralikMetni(bolum) {
+  if (bolum.aralik) return bolum.aralik;
+  const t = bolum.haftalar.map(h => h.baslangic).filter(Boolean).sort();
+  if (!t.length) return 'Tarihler henüz açıklanmadı';
+  const son = gunEkle(t[t.length - 1], 4);
+  return `${uzunTarih(t[0])} – ${uzunTarih(son)} ${son.slice(0, 4)}`;
+}
+
+const tumDersler = () => veri.program.flatMap(s => s.gunler.flat());
+const tumSinavlar = () => [...veri.vize.haftalar, ...veri.final.haftalar].flatMap(h => h.gunler.flat());
+
+/* ========== 5. EKRANA ÇİZME ========== */
+function dersIcerik(k) {
+  const f = document.createDocumentFragment();
+  f.append(el('div', 'ad', k.ad));
+  if (k.hoca) f.append(el('div', 'alt', k.hoca));
+  if (k.yer) f.append(el('div', 'rozet', `(${k.yer})`));
+  return f;
+}
+function sinavIcerik(k) {
+  const f = document.createDocumentFragment();
+  f.append(el('div', 'ad', k.ad));
+  if (k.saat) f.append(el('div', 'alt', k.saat));
+  if (k.yer) f.append(el('div', 'rozet', `(${k.yer})`));
+  f.append(el('div', 'alt', 'Alınan Not'), el('div', 'rozet', k.not || '()'));
+  return f;
+}
+function hucre(kayitlar, tip, ac, tarih) {
+  const td = el('td');
+  if (tarih !== undefined) td.append(el('div', 'gun-tarih', tarih || '--.--.----'));
+  if (!kayitlar.length) {
+    if (tip === 'sinav') td.classList.add('orta');
+    td.append(el('div', 'tire', duzenle ? '+' : '-'));
+  } else {
+    td.classList.add('dolu');
+    td.dataset.renk = kayitlar.length > 1 ? COKLU_RENK[tip] : kayitlar[0].renk;
+    kayitlar.forEach((k, i) => {
+      if (i) td.append(el('hr'));
+      td.append(tip === 'program' ? dersIcerik(k) : sinavIcerik(k));
+    });
+  }
+  tiklanir(td, ac);
+  return td;
+}
+
+function programCiz() {
+  $('programGovde').replaceChildren(...veri.program.map((s, si) => {
+    const tr = el('tr');
+    const yan = el('td', 'yan');
+    yan.append(el('b', '', s.bas.replace(':', '.')), el('div', 'mono', s.bit.replace(':', '.')));
+    tiklanir(yan, () => saatDuzenle(si));
+    tr.append(yan, ...s.gunler.map((k, gi) =>
+      hucre(k, 'program', () => hucreDuzenle('program', s.gunler, gi, `${GUNLER[gi]} ${s.bas} – ${s.bit}`))));
+    return tr;
+  }));
+}
+
+function sinavCiz(ad, baslik, tarihli) {
+  const bolum = veri[ad];
+  const alt = $(ad + 'Alt');
+  alt.textContent = aralikMetni(bolum);
+  tiklanir(alt, () => aralikDuzenle(ad));
+  $(ad + 'Govde').replaceChildren(...bolum.haftalar.map((h, hi) => {
+    const tr = el('tr');
+    const yan = el('td', 'yan');
+    yan.append(el('b', '', h.ad), el('div', 'mono', haftaAraligi(h.baslangic)));
+    tiklanir(yan, () => haftaDuzenle(ad, hi));
+    tr.append(yan, ...h.gunler.map((k, gi) => {
+      const tarih = h.baslangic ? noktali(gunEkle(h.baslangic, gi)) : '';
+      const pencereBasligi = `${baslik}: ${tarih ? tarih + ' ' : h.ad + ' '}${GUNLER[gi]}`;
+      return hucre(k, 'sinav', () => hucreDuzenle('sinav', h.gunler, gi, pencereBasligi), tarihli ? tarih : undefined);
+    }));
+    return tr;
+  }));
+}
+
+function projeCiz() {
+  const metinHucre = (ust, alt) => {
+    const td = el('td', 'orta');
+    if (!ust && !alt) td.append(el('div', 'tire', '-'));
+    if (ust) td.append(el('div', '', ust));
+    if (alt) td.append(el('div', 'alt', alt));
+    return td;
+  };
+  $('projeGovde').replaceChildren(...veri.projeler.map((p, i) => {
+    const tr = el('tr');
+    const ders = el('td', 'yan');
+    ders.dataset.renk = 'mor';
+    ders.append(el('div', 'ad', p.ders));
+    if (p.hoca) ders.append(el('div', 'alt', p.hoca));
+
+    const tarih = el('td', 'orta');
+    if (p.tarih) tarih.append(el('b', '', noktali(p.tarih)));
+    if (p.saat) tarih.append(el('div', 'mono', p.saat));
+    if (!p.tarih && !p.saat) tarih.append(el('div', 'tire', '-'));
+
+    const durum = el('td', 'orta');
+    const rozet = el('span', 'rozet', p.durum);
+    rozet.dataset.renk = DURUMLAR[p.durum] || 'gri';
+    durum.append(rozet);
+
+    tr.append(ders, metinHucre(p.konu, p.aciklama), metinHucre('', p.ekip), tarih, durum, metinHucre('', p.notlar));
+    tiklanir(tr, () => projeDuzenle(i));
+    return tr;
+  }));
+}
+
+function ciz() {
+  document.body.classList.toggle('duzenleme', duzenle);
+  $('duzenleDugme').textContent = duzenle ? 'Düzenlemeyi bitir' : 'Düzenle';
+  programCiz();
+  sinavCiz('vize', 'Vize', false);
+  projeCiz();
+  sinavCiz('final', 'Final', true);
+
+  const adlar = new Set([
+    ...tumDersler().filter(k => k.renk !== 'sari').map(k => k.ad),
+    ...tumSinavlar().map(k => k.ad),
+    ...veri.projeler.map(p => p.ders)
+  ]);
+  $('dersler').replaceChildren(...[...adlar].sort((a, b) => a.localeCompare(b, 'tr')).map(ad => {
+    const o = el('option');
+    o.value = ad;
+    return o;
+  }));
+}
+
+/* ========== 6. DÜZENLEME PENCERESİ ========== */
+const pencere = $('pencere');
+let sayac = 0;
+
+function grupCiz(alanlar, deger, tip) {
+  const g = el('div', 'grup');
+  alanlar.forEach(a => {
+    if (a.tur === 'renk') {
+      const kutu = el('div', 'alan genis');
+      const sira = el('div', 'renk-sira');
+      const isim = 'renk-' + (++sayac);
+      const secili = a.secenekler.includes(deger.renk) ? deger.renk : a.secenekler[0];
+      a.secenekler.forEach(r => {
+        const l = el('label', 'renk-sec');
+        l.dataset.renk = r;
+        const i = el('input');
+        i.type = 'radio';
+        i.name = isim;
+        i.value = r;
+        i.checked = r === secili;
+        const cip = el('span', 'cip');
+        cip.append(el('span', 'nokta'), el('span', '', RENKLER[r]));
+        l.append(i, cip);
+        sira.append(l);
+      });
+      kutu.append(el('span', 'etiket', a.etiket), sira);
+      g.append(kutu);
+      return;
+    }
+    const l = el('label', 'alan' + (a.genis ? ' genis' : ''));
+    const i = el(a.tur === 'select' || a.tur === 'textarea' ? a.tur : 'input');
+    if (a.tur === 'select') a.secenekler.forEach(s => i.append(el('option', '', s)));
+    else if (a.tur !== 'textarea') i.type = a.tur || 'text';
+    if (a.liste) { i.setAttribute('list', 'dersler'); i.autocomplete = 'off'; }
+    i.required = !!a.zorunlu;
+    i.dataset.anahtar = a.anahtar;
+    i.value = deger[a.anahtar] || (a.tur === 'select' ? a.secenekler[0] : '');
+    l.append(el('span', 'etiket', a.etiket), i);
+    g.append(l);
+  });
+  // Bilinen bir ders seçilince rengini (ve programda hocasını) getir
+  const adGirdi = g.querySelector('[data-anahtar="ad"]');
+  if (adGirdi && tip) adGirdi.addEventListener('input', () => {
+    const k = (tip === 'sinav' ? tumSinavlar() : tumDersler()).find(x => x.ad === adGirdi.value.trim());
+    if (!k) return;
+    const r = g.querySelector(`input[type="radio"][value="${k.renk}"]`);
+    if (r) r.checked = true;
+    const h = g.querySelector('[data-anahtar="hoca"]');
+    if (h && !h.value) h.value = k.hoca || '';
+  });
+  return g;
+}
+
+function grupOku(g) {
+  const o = {};
+  g.querySelectorAll('[data-anahtar]').forEach(i => { o[i.dataset.anahtar] = i.value.trim(); });
+  const r = g.querySelector('input[type="radio"]:checked');
+  if (r) o.renk = r.value;
+  return o;
+}
+
+function pencereAc({ baslik, alanlar, gruplar, tip, ekle, sil, tamam }) {
+  const govde = $('pencereGovde');
+  const grupEkle = deger => {
+    const g = grupCiz(alanlar, deger, tip);
+    if (ekle) g.append(dugme('Bu kaydı kaldır', 'tehlike', () => g.remove()));
+    govde.append(g);
+    return g;
+  };
+  $('pencereBaslik').textContent = baslik;
+  govde.replaceChildren();
+  gruplar.forEach(grupEkle);
+
+  $('pencereEkle').hidden = !ekle;
+  $('pencereEkle').textContent = ekle || '';
+  $('pencereEkle').onclick = () => grupEkle({}).querySelector('input').focus();
+
+  $('pencereSil').hidden = !sil;
+  $('pencereSil').onclick = () => {
+    if (!confirm(sil.soru)) return;
+    sil.islem();
+    pencere.close();
+    kaydet();
+  };
+  $('form').onsubmit = o => {
+    o.preventDefault();
+    tamam([...govde.children].map(grupOku));
+    pencere.close();
+    kaydet();
+  };
+  pencere.showModal();
+}
+
+function hucreDuzenle(tip, gunler, i, baslik) {
+  pencereAc({
+    baslik, tip,
+    alanlar: ALANLAR[tip],
+    gruplar: gunler[i].length ? gunler[i] : [{}],
+    ekle: tip === 'sinav' ? '+ Aynı güne bir sınav daha ekle' : '+ Aynı saate bir kayıt daha ekle',
+    tamam: kayitlar => {
+      if (tip === 'sinav') kayitlar.sort((a, b) => a.saat.localeCompare(b.saat));
+      gunler[i] = kayitlar;
+    }
+  });
+}
+
+function haftaDuzenle(ad, i) {
+  const haftalar = veri[ad].haftalar;
+  pencereAc({
+    baslik: haftalar[i].ad + ' ayarları',
+    alanlar: [
+      { anahtar: 'ad', etiket: 'Hafta adı', zorunlu: true },
+      { anahtar: 'baslangic', etiket: 'Bu haftadan bir gün', tur: 'date' }
+    ],
+    gruplar: [haftalar[i]],
+    sil: {
+      soru: `${haftalar[i].ad} içindeki sınavlarla birlikte silinsin mi?`,
+      islem: () => haftalar.splice(i, 1)
+    },
+    tamam: ([d]) => {
+      haftalar[i].ad = d.ad;
+      haftalar[i].baslangic = pazartesiyeCek(d.baslangic);
+      // Sonraki haftaların tarihi boşsa sırayla doldur
+      for (let j = i + 1; j < haftalar.length; j++) {
+        if (!haftalar[j].baslangic && haftalar[j - 1].baslangic) {
+          haftalar[j].baslangic = gunEkle(haftalar[j - 1].baslangic, 7);
+        }
+      }
+    }
+  });
+}
+
+function haftaEkle(ad) {
+  const haftalar = veri[ad].haftalar;
+  const son = haftalar[haftalar.length - 1];
+  haftalar.push({
+    ad: `${(son ? parseInt(son.ad, 10) || haftalar.length : 0) + 1}. HAFTA`,
+    baslangic: son && son.baslangic ? gunEkle(son.baslangic, 7) : '',
+    gunler: [[], [], [], [], []]
+  });
+  kaydet();
+}
+
+function aralikDuzenle(ad) {
+  pencereAc({
+    baslik: 'Tarih aralığı',
+    alanlar: [{ anahtar: 'aralik', etiket: 'Boş bırakırsan haftaların tarihlerinden hesaplanır', genis: true }],
+    gruplar: [veri[ad]],
+    tamam: ([d]) => { veri[ad].aralik = d.aralik; }
+  });
+}
+
+function saatDuzenle(i) {
+  const yeni = i === undefined;
+  pencereAc({
+    baslik: yeni ? 'Yeni saat satırı' : 'Saat satırı',
+    alanlar: [
+      { anahtar: 'bas', etiket: 'Başlangıç', tur: 'time', zorunlu: true },
+      { anahtar: 'bit', etiket: 'Bitiş', tur: 'time', zorunlu: true }
+    ],
+    gruplar: [yeni ? {} : veri.program[i]],
+    sil: yeni ? null : {
+      soru: 'Bu saat satırı içindeki derslerle birlikte silinsin mi?',
+      islem: () => veri.program.splice(i, 1)
+    },
+    tamam: ([d]) => {
+      if (yeni) veri.program.push({ ...d, gunler: [[], [], [], [], [], [], []] });
+      else Object.assign(veri.program[i], d);
+      veri.program.sort((a, b) => a.bas.localeCompare(b.bas));
+    }
+  });
+}
+
+function projeDuzenle(i) {
+  const yeni = i === undefined;
+  pencereAc({
+    baslik: yeni ? 'Yeni proje' : veri.projeler[i].ders,
+    alanlar: ALANLAR.proje,
+    gruplar: [yeni ? {} : veri.projeler[i]],
+    sil: yeni ? null : { soru: 'Bu proje silinsin mi?', islem: () => veri.projeler.splice(i, 1) },
+    tamam: ([d]) => { if (yeni) veri.projeler.push(d); else veri.projeler[i] = d; }
+  });
+}
+
+/* ========== 7. DÜĞMELER VE BAŞLATMA ========== */
+$('pencereVazgec').onclick = () => pencere.close();
+$('saatEkle').onclick = () => saatDuzenle();
+$('projeEkle').onclick = () => projeDuzenle();
+$('vizeHaftaEkle').onclick = () => haftaEkle('vize');
+$('finalHaftaEkle').onclick = () => haftaEkle('final');
+
+$('indirDugme').onclick = () => {
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(veri, null, 2)], { type: 'application/json' }));
+  a.download = 'veri.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('yukleDugme').onclick = () => $('dosya').click();
+$('dosya').onchange = async o => {
+  const dosya = o.target.files[0];
+  o.target.value = '';
+  if (!dosya) return;
+  try {
+    const k = JSON.parse(await dosya.text());
+    if (!gecerli(k)) throw new Error();
+    veri = k;
+    kaydet();
+  } catch {
+    alert('Bu dosya okunamadı. "Yedek indir" ile alınmış bir veri.json seç.');
+  }
+};
+$('sifirlaDugme').onclick = () => {
+  if (!confirm('Bu tarayıcıda yaptığın tüm değişiklikler silinsin mi? Önce yedek almak isteyebilirsin.')) return;
+  try { localStorage.removeItem(ANAHTAR); } catch {}
+  location.reload();
+};
+
+Object.entries(RENKLER).forEach(([renk, ad]) => {
+  const d = el('div');
+  d.dataset.renk = renk;
+  d.append(el('span', 'nokta'), el('span', '', ad));
+  $('aciklama').append(d);
+});
+
+(async () => {
+  veri = await yukle();
+  $('duzenleDugme').onclick = () => { duzenle = !duzenle; ciz(); };
+  ciz();
+})();
+</script>
+</body>
+</html>
