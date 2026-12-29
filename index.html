@@ -471,7 +471,7 @@ function sinavIcerik(k) {
 }
 function hucre(kayitlar, tip, ac, tarih) {
   const td = el('td');
-  if (tarih !== undefined) td.append(el('div', 'gun-tarih', tarih || '--.--.----'));
+  if (tarih !== undefined) td.append(el('div', 'gun-tarih', tarih || ''));
   if (!kayitlar.length) {
     if (tip === 'sinav') td.classList.add('orta');
     td.append(el('div', 'tire', duzenle ? '+' : '-'));
