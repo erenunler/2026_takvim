@@ -165,11 +165,12 @@ textarea { resize: vertical; min-height: 70px; }
     <p class="altyazi">Biyomedikal ve Bilişim Sistemleri Mühendisliği</p>
     <div class="arac">
       <button type="button" class="ana" id="duzenleDugme">Düzenle</button>
+      <button type="button" class="sadece-duzen" id="htmlDugme">HTML indir</button>
       <button type="button" class="sadece-duzen" id="indirDugme">Yedek indir</button>
       <button type="button" class="sadece-duzen" id="yukleDugme">Yedek yükle</button>
       <button type="button" class="sadece-duzen tehlike" id="sifirlaDugme">Sıfırla</button>
       <input type="file" id="dosya" accept=".json,application/json" hidden>
-      <p class="ipucu sadece-duzen">Değiştirmek istediğin hücreye tıkla. Saatlere, haftalara ve tarih aralıklarına da tıklayabilirsin.</p>
+      <p class="ipucu sadece-duzen">Değiştirmek istediğin hücreye tıkla. İşin bitince "HTML indir" ile bilgilerin gömülü olduğu yeni dosyayı al.</p>
     </div>
   </header>
 
@@ -246,6 +247,128 @@ textarea { resize: vertical; min-height: 70px; }
 </dialog>
 <datalist id="dersler"></datalist>
 
+<!-- GÖMÜLÜ VERİ: tüm ders, sınav ve proje bilgileri burada -->
+<script type="application/json" id="gomuluVeri">
+{
+"zaman":"2026-12-29T00:41:00.000Z",
+"program":[
+{"bas":"09:00","bit":"10:00","gunler":[
+ [{"ad":"Web Tasarımı","hoca":"Dr. Öğr. Üyesi Önder YAKUT","yer":"1036","renk":"mor"},
+  {"ad":"Tıbbi Görüntüleme","hoca":"Öğr. Gör. Ahmet KARAYEL","yer":"Z028","renk":"mor"}],
+ [{"ad":"Nanoteknolojiye Giriş","hoca":"Dr. Öğr. Üyesi Mohammad Reza GHAFFARLOU","yer":"1047","renk":"mor"}],
+ [{"ad":"İstatistik ve Olasılık","hoca":"Arş. Gör. Dr. İrem ÇAY","yer":"1047","renk":"mor"}],
+ [{"ad":"Sinyal İşleme","hoca":"Doç. Dr. Ersoy KELEBEKLER","yer":"Z004","renk":"mavi"}],
+ [{"ad":"Mühendislik Mekaniği I","hoca":"Doç. Dr. İbrahim MUTLU","yer":"1050","renk":"mor"}],
+ [],[]]},
+{"bas":"10:00","bit":"11:00","gunler":[
+ [{"ad":"Web Tasarımı","hoca":"Dr. Öğr. Üyesi Önder YAKUT","yer":"1036","renk":"mor"},
+  {"ad":"Tıbbi Görüntüleme","hoca":"Öğr. Gör. Ahmet KARAYEL","yer":"Z028","renk":"mor"},
+  {"ad":"Elektronik 1 Laboratuvar Asistanlığı","hoca":"","yer":"Z004","renk":"mavi"}],
+ [{"ad":"Nanoteknolojiye Giriş","hoca":"Dr. Öğr. Üyesi Mohammad Reza GHAFFARLOU","yer":"1047","renk":"mor"}],
+ [{"ad":"İstatistik ve Olasılık","hoca":"Arş. Gör. Dr. İrem ÇAY","yer":"1047","renk":"mor"}],
+ [{"ad":"Sinyal İşleme","hoca":"Doç. Dr. Ersoy KELEBEKLER","yer":"Z004","renk":"mavi"}],
+ [{"ad":"Yönetim ve Organizasyon","hoca":"Prof. Dr. Ceylan Gazi UÇKUNŞ","yer":"1036","renk":"mor"},
+  {"ad":"Mühendislik Mekaniği I","hoca":"Doç. Dr. İbrahim MUTLU","yer":"1050","renk":"mor"}],
+ [],[]]},
+{"bas":"11:00","bit":"12:00","gunler":[
+ [{"ad":"Web Tasarımı","hoca":"Dr. Öğr. Üyesi Önder YAKUT","yer":"Z023","renk":"mavi"},
+  {"ad":"Tıbbi Görüntüleme","hoca":"Öğr. Gör. Ahmet KARAYEL","yer":"Z028","renk":"mor"},
+  {"ad":"Elektronik 1 Laboratuvar Asistanlığı","hoca":"","yer":"Z004","renk":"mavi"}],
+ [{"ad":"Nanoteknolojiye Giriş","hoca":"Dr. Öğr. Üyesi Mohammad Reza GHAFFARLOU","yer":"1047","renk":"mor"}],
+ [{"ad":"İstatistik ve Olasılık","hoca":"Arş. Gör. Dr. İrem ÇAY","yer":"1047","renk":"mor"}],
+ [],
+ [{"ad":"Yönetim ve Organizasyon","hoca":"Prof. Dr. Ceylan Gazi UÇKUNŞ","yer":"1036","renk":"mor"},
+  {"ad":"Mühendislik Mekaniği I","hoca":"Doç. Dr. İbrahim MUTLU","yer":"1050","renk":"mor"}],
+ [],[]]},
+{"bas":"12:00","bit":"13:00","gunler":[
+ [{"ad":"Web Tasarımı","hoca":"Dr. Öğr. Üyesi Önder YAKUT","yer":"Z023","renk":"mavi"}],
+ [],[],[],[],[],[]]},
+{"bas":"13:00","bit":"14:00","gunler":[
+ [{"ad":"Biyomedikal Enstrümantasyon","hoca":"Prof. Dr. Emine BOLAT","yer":"1047","renk":"mavi"}],
+ [{"ad":"Robotik ve Medikal Uygulamaları","hoca":"Prof. Dr. Serdar KÜÇÜK","yer":"1047","renk":"mor"},
+  {"ad":"İşletme Ekonomisi","hoca":"Öğr. Gör. Dr. Kerem ÇOLAK","yer":"1044","renk":"mor"}],
+ [],
+ [{"ad":"Sinyal İşleme","hoca":"Doç. Dr. Ersoy KELEBEKLER","yer":"1047","renk":"mor"}],
+ [],[],[]]},
+{"bas":"14:00","bit":"15:00","gunler":[
+ [{"ad":"Biyomedikal Enstrümantasyon","hoca":"Prof. Dr. Emine BOLAT","yer":"1047","renk":"mavi"}],
+ [{"ad":"Robotik ve Medikal Uygulamaları","hoca":"Prof. Dr. Serdar KÜÇÜK","yer":"1047","renk":"mor"},
+  {"ad":"İşletme Ekonomisi","hoca":"Öğr. Gör. Dr. Kerem ÇOLAK","yer":"1044","renk":"mor"}],
+ [{"ad":"Bilişim Sistemleri Analizi ve Tasarımı","hoca":"Öğr. Gör. Alper METİN","yer":"1035","renk":"mor"}],
+ [{"ad":"Sinyal İşleme","hoca":"Doç. Dr. Ersoy KELEBEKLER","yer":"1047","renk":"mor"}],
+ [],[],[]]},
+{"bas":"15:00","bit":"16:00","gunler":[
+ [{"ad":"Biyomedikal Enstrümantasyon","hoca":"Prof. Dr. Emine BOLAT","yer":"1047","renk":"mor"}],
+ [],
+ [{"ad":"Bilişim Sistemleri Analizi ve Tasarımı","hoca":"Öğr. Gör. Alper METİN","yer":"1035","renk":"mor"}],
+ [],[],[],[]]},
+{"bas":"16:00","bit":"17:00","gunler":[
+ [{"ad":"Biyomedikal Enstrümantasyon","hoca":"Prof. Dr. Emine BOLAT","yer":"1047","renk":"mor"}],
+ [],
+ [{"ad":"Bilişim Sistemleri Analizi ve Tasarımı","hoca":"Öğr. Gör. Alper METİN","yer":"1035","renk":"mor"}],
+ [],[],[],[]]},
+{"bas":"17:00","bit":"18:00","gunler":[[],[],[],[],[],[],[]]},
+{"bas":"18:00","bit":"19:00","gunler":[
+ [],[],[],[],[],
+ [{"ad":"PUSH DAY","hoca":"Göğüs + Triceps","yer":"Warm-Up","renk":"sari"}],
+ [{"ad":"ARMS DAY","hoca":"Biceps + Triceps + Deltoids","yer":"Warm-Up","renk":"sari"}]]},
+{"bas":"19:00","bit":"20:00","gunler":[
+ [],[],[],[],[],
+ [{"ad":"PUSH DAY","hoca":"Göğüs + Triceps","yer":"Warm-Up","renk":"sari"}],
+ [{"ad":"ARMS DAY","hoca":"Biceps + Triceps + Deltoids","yer":"Warm-Up","renk":"sari"}]]},
+{"bas":"21:00","bit":"23:00","gunler":[
+ [{"ad":"PULL DAY","hoca":"Sırt + Biceps","yer":"Warm-Up","renk":"sari"}],
+ [{"ad":"PUSH DAY","hoca":"Göğüs + Triceps","yer":"Warm-Up","renk":"sari"}],
+ [],
+ [{"ad":"LEG DAY","hoca":"Quads + Deltoids","yer":"Warm-Up","renk":"sari"}],
+ [{"ad":"PULL DAY","hoca":"Sırt + Biceps","yer":"Warm-Up","renk":"sari"}],
+ [],[]]}
+],
+"vize":{"aralik":"9 Kasım – 4 Aralık 2026","haftalar":[
+{"ad":"3. HAFTA","baslangic":"2026-11-23","gunler":[
+ [{"ad":"Tıbbi Görüntüleme","saat":"10:30","yer":"1050","renk":"yesil","not":"87"}],
+ [{"ad":"Nanoteknolojiye Giriş","saat":"09:00","yer":"1050","renk":"yesil","not":""}],
+ [{"ad":"İşletme Ekonomisi","saat":"12:00","yer":"1040-1041-1044","renk":"turuncu","not":""}],
+ [{"ad":"Sinyal İşleme","saat":"11:40","yer":"1047-1050-1055","renk":"yesil","not":""}],
+ [{"ad":"Yönetim ve Organizasyon","saat":"14:20","yer":"1040-1044","renk":"turuncu","not":""}]]},
+{"ad":"4. HAFTA","baslangic":"2026-11-30","gunler":[
+ [{"ad":"Biyomedikal Enstrümantasyon","saat":"15:40","yer":"1047-1050","renk":"yesil","not":""}],
+ [],
+ [{"ad":"İstatistik ve Olasılık","saat":"12:00","yer":"1047-1050","renk":"yesil","not":""}],
+ [{"ad":"Bilişim Sistemleri Analizi ve Tasarımı","saat":"13:00","yer":"1036-1040-1041","renk":"turuncu","not":""},
+  {"ad":"Bağımlılık ve Bağımlılıkla Mücadele","saat":"15:40","yer":"1055","renk":"yesil","not":""}],
+ [{"ad":"Mühendislik Mekaniği I","saat":"14:20","yer":"1045-1047-1050-1055","renk":"yesil","not":""}]]}
+]},
+"projeler":[
+{"ders":"Web Tasarımı","hoca":"Dr. Öğr. Üyesi Önder YAKUT","konu":"","aciklama":"","ekip":"Yok","tarih":"","saat":"","durum":"Teslim Edildi","notlar":""},
+{"ders":"Nanoteknolojiye Giriş","hoca":"Dr. Öğr. Üyesi Mohammad Reza GHAFFARLOU","konu":"Nanobiyosensörler Sunumu","aciklama":"","ekip":"Edanur Fidan, Özgür Çevik","tarih":"","saat":"","durum":"Teslim Edildi","notlar":""},
+{"ders":"Yönetim ve Organizasyon","hoca":"Prof. Dr. Ceylan Gazi UÇKUNŞ","konu":"","aciklama":"","ekip":"Yok","tarih":"","saat":"","durum":"Teslim Edildi","notlar":""},
+{"ders":"Robotik ve Medikal Uygulamaları","hoca":"Prof. Dr. Serdar KÜÇÜK","konu":"","aciklama":"","ekip":"Ekrem, Adnan, Yusuf","tarih":"","saat":"","durum":"Devam Ediyor","notlar":""},
+{"ders":"Biyomedikal Enstrümantasyon","hoca":"Prof. Dr. Emine BOLAT","konu":"","aciklama":"","ekip":"Yok","tarih":"","saat":"","durum":"Teslim Edildi","notlar":""},
+{"ders":"Yazılım Geliştirme Laboratuvarı - 1","hoca":"","konu":"","aciklama":"","ekip":"Yekta Köktürk","tarih":"","saat":"","durum":"Teslim Edildi","notlar":""}
+],
+"final":{"aralik":"28 Aralık 2026 - 08 Ocak 2027","haftalar":[
+{"ad":"1. HAFTA","baslangic":"2026-12-28","gunler":[
+ [],
+ [{"ad":"Biyomedikal Enstrümantasyon","saat":"14:20","yer":"1050 - 1055","not":"","renk":"yesil"}],
+ [{"ad":"İşletme Ekonomisi","saat":"14:20","yer":"1036 - 1040 - 1044","not":"","renk":"turuncu"}],
+ [{"ad":"Sinyal İşleme","saat":"14:20","yer":"1047 - 1050 - 1055","not":"","renk":"yesil"}],
+ []]},
+{"ad":"2. HAFTA","baslangic":"2027-01-04","gunler":[
+ [{"ad":"Tıbbi Görüntüleme","saat":"13:00","yer":"1050","not":"","renk":"yesil"},
+  {"ad":"Web Tasarımı","saat":"15:40","yer":"1040 - 1041 - 1044","not":"","renk":"turuncu"}],
+ [{"ad":"Mühendislik Mekaniği I","saat":"10:20","yer":"1047 - 1050 - 1055","not":"","renk":"yesil"},
+  {"ad":"Bağımlılık ve Bağımlılıkla Mücadele : Bilişim Sistemleri","saat":"14:20","yer":"1040 - 1041 - 1044","not":"","renk":"turuncu"},
+  {"ad":"Bağımlılık ve Bağımlılıkla Mücadele Biyomedikal","saat":"14:20","yer":"1050","not":"","renk":"yesil"}],
+ [{"ad":"İstatistik ve Olasılık","saat":"10:20","yer":"1047 - 1050","not":"","renk":"yesil"},
+  {"ad":"Bilişim Sistemleri Analizi ve Tasarımı","saat":"14:20","yer":"1040 - 1041 - 1044","not":"","renk":"turuncu"}],
+ [{"ad":"Nanoteknolojiye Giriş","saat":"10:20","yer":"1055","not":"","renk":"yesil"},
+  {"ad":"Yönetim ve Organizasyon","saat":"15:40","yer":"1040 - 1044","not":"","renk":"turuncu"}],
+ []]}
+]}
+}
+</script>
+
 <script>
 /* ========== 1. AYARLAR ========== */
 const ANAHTAR = 'ders-programi-v1';
@@ -291,120 +414,35 @@ const ALANLAR = {
   ]
 };
 
-/* ========== 2. BAŞLANGIÇ VERİSİ ========== */
-const VARSAYILAN = (() => {
-  const d = (ad, hoca, yer, renk = 'mor') => ({ ad, hoca, yer, renk });
-  const WEB = d('Web Tasarımı', 'Dr. Öğr. Üyesi Önder YAKUT', '1036');
-  const WEB_LAB = { ...WEB, yer: 'Z023', renk: 'mavi' };
-  const TIBBI = d('Tıbbi Görüntüleme', 'Öğr. Gör. Ahmet KARAYEL', 'Z028');
-  const ELEKTRONIK = d('Elektronik 1 Laboratuvar Asistanlığı', '', 'Z004', 'mavi');
-  const NANO = d('Nanoteknolojiye Giriş', 'Dr. Öğr. Üyesi Mohammad Reza GHAFFARLOU', '1047');
-  const ISTATISTIK = d('İstatistik ve Olasılık', 'Arş. Gör. Dr. İrem ÇAY', '1047');
-  const SINYAL = d('Sinyal İşleme', 'Doç. Dr. Ersoy KELEBEKLER', '1047');
-  const SINYAL_LAB = { ...SINYAL, yer: 'Z004', renk: 'mavi' };
-  const MEKANIK = d('Mühendislik Mekaniği I', 'Doç. Dr. İbrahim MUTLU', '1050');
-  const YONETIM = d('Yönetim ve Organizasyon', 'Prof. Dr. Ceylan Gazi UÇKUNŞ', '1036');
-  const ENSTRUMAN = d('Biyomedikal Enstrümantasyon', 'Prof. Dr. Emine BOLAT', '1047');
-  const ENSTRUMAN_LAB = { ...ENSTRUMAN, renk: 'mavi' };
-  const ROBOTIK = d('Robotik ve Medikal Uygulamaları', 'Prof. Dr. Serdar KÜÇÜK', '1047');
-  const ISLETME = d('İşletme Ekonomisi', 'Öğr. Gör. Dr. Kerem ÇOLAK', '1044');
-  const ANALIZ = d('Bilişim Sistemleri Analizi ve Tasarımı', 'Öğr. Gör. Alper METİN', '1035');
-  const PULL = d('PULL DAY', 'Sırt + Biceps', 'Warm-Up', 'sari');
-  const PUSH = d('PUSH DAY', 'Göğüs + Triceps', 'Warm-Up', 'sari');
-  const LEG = d('LEG DAY', 'Quads + Deltoids', 'Warm-Up', 'sari');
-  const ARMS = d('ARMS DAY', 'Biceps + Triceps + Deltoids', 'Warm-Up', 'sari');
-
-  const s = (bas, bit, ...gunler) => ({ bas, bit, gunler });
-  const x = (ad, saat, yer, renk, not = '') => ({ ad, saat, yer, renk, not });
-  const p = (ders, hoca, ekip = '') =>
-    ({ ders, hoca, konu: '', aciklama: '', ekip, tarih: '', saat: '', durum: 'Başlanmadı', notlar: '' });
-
-  return {
-    program: [
-      s('09:00', '10:00', [WEB, TIBBI], [NANO], [ISTATISTIK], [SINYAL_LAB], [MEKANIK], [], []),
-      s('10:00', '11:00', [WEB, TIBBI, ELEKTRONIK], [NANO], [ISTATISTIK], [SINYAL_LAB], [YONETIM, MEKANIK], [], []),
-      s('11:00', '12:00', [WEB_LAB, TIBBI, ELEKTRONIK], [NANO], [ISTATISTIK], [], [YONETIM, MEKANIK], [], []),
-      s('12:00', '13:00', [WEB_LAB], [], [], [], [], [], []),
-      s('13:00', '14:00', [ENSTRUMAN_LAB], [ROBOTIK, ISLETME], [], [SINYAL], [], [], []),
-      s('14:00', '15:00', [ENSTRUMAN_LAB], [ROBOTIK, ISLETME], [ANALIZ], [SINYAL], [], [], []),
-      s('15:00', '16:00', [ENSTRUMAN], [], [ANALIZ], [], [], [], []),
-      s('16:00', '17:00', [ENSTRUMAN], [], [ANALIZ], [], [], [], []),
-      s('17:00', '18:00', [], [], [], [], [], [], []),
-      s('18:00', '19:00', [], [], [], [], [], [PUSH], [ARMS]),
-      s('19:00', '20:00', [], [], [], [], [], [PUSH], [ARMS]),
-      s('21:00', '23:00', [PULL], [PUSH], [], [LEG], [PULL], [], [])
-    ],
-    vize: {
-      aralik: '9 Kasım – 4 Aralık 2026',
-      haftalar: [
-        { ad: '3. HAFTA', baslangic: '2026-11-23', gunler: [
-          [x('Tıbbi Görüntüleme', '10:30', '1050', 'yesil', '87')],
-          [x('Nanoteknolojiye Giriş', '09:00', '1050', 'yesil')],
-          [x('İşletme Ekonomisi', '12:00', '1040-1041-1044', 'turuncu')],
-          [x('Sinyal İşleme', '11:40', '1047-1050-1055', 'yesil')],
-          [x('Yönetim ve Organizasyon', '14:20', '1040-1044', 'turuncu')]
-        ] },
-        { ad: '4. HAFTA', baslangic: '2026-11-30', gunler: [
-          [x('Biyomedikal Enstrümantasyon', '15:40', '1047-1050', 'yesil')],
-          [],
-          [x('İstatistik ve Olasılık', '12:00', '1047-1050', 'yesil')],
-          [x('Bilişim Sistemleri Analizi ve Tasarımı', '13:00', '1036-1040-1041', 'turuncu'),
-           x('Bağımlılık ve Bağımlılıkla Mücadele', '15:40', '1055', 'yesil')],
-          [x('Mühendislik Mekaniği I', '14:20', '1045-1047-1050-1055', 'yesil')]
-        ] }
-      ]
-    },
-    projeler: [
-      p('Web Tasarımı', 'Dr. Öğr. Üyesi Önder YAKUT'),
-      p('Nanoteknolojiye Giriş', 'Dr. Öğr. Üyesi Mohammad Reza GHAFFARLOU', 'Edanur Fidan, Özgür Çevik'),
-      p('Yönetim ve Organizasyon', 'Prof. Dr. Ceylan Gazi UÇKUNŞ'),
-      p('Robotik ve Medikal Uygulamaları', 'Prof. Dr. Serdar KÜÇÜK'),
-      p('Biyomedikal Enstrümantasyon', 'Prof. Dr. Emine BOLAT'),
-      p('Bilişim Sistemleri Analizi ve Tasarımı', 'Öğr. Gör. Alper METİN'),
-      p('Yazılım Geliştirme Laboratuvarı - 1', '', 'Yekta Köktürk')
-    ],
-    final: {
-      aralik: '',
-      haftalar: [
-        { ad: '1. HAFTA', baslangic: '', gunler: [[], [], [], [], []] },
-        { ad: '2. HAFTA', baslangic: '', gunler: [[], [], [], [], []] }
-      ]
-    }
-  };
-})();
-
-/* ========== 3. KAYIT KATMANI (veritabanına geçerken sadece burası değişir) ========== */
+/* ========== 2. KAYIT KATMANI ========== */
 let veri = null;
 let duzenle = false;
 
 const gecerli = v => !!v && Array.isArray(v.program) && Array.isArray(v.projeler)
   && Array.isArray(v.vize?.haftalar) && Array.isArray(v.final?.haftalar);
 
-async function yukle() {
+// Tarayıcıdaki kayıt ile HTML'e gömülü veriden hangisi yeniyse onu açar.
+// Tarayıcı kaydı silinmişse gömülü veri kullanılır.
+function yukle() {
+  const gomulu = JSON.parse(document.getElementById('gomuluVeri').textContent);
   try {
     const k = JSON.parse(localStorage.getItem(ANAHTAR));
-    if (gecerli(k)) return k;
+    if (gecerli(k) && (k.zaman || '9') >= (gomulu.zaman || '')) return k;
   } catch {}
-  try {
-    const cevap = await fetch('veri.json', { cache: 'no-store' });
-    if (cevap.ok) {
-      const k = await cevap.json();
-      if (gecerli(k)) return k;
-    }
-  } catch {}
-  return JSON.parse(JSON.stringify(VARSAYILAN));
+  return gomulu;
 }
 
 function kaydet() {
+  veri.zaman = new Date().toISOString();
   try {
     localStorage.setItem(ANAHTAR, JSON.stringify(veri));
   } catch {
-    alert('Tarayıcı kayda izin vermedi. Değişiklikleri kaybetmemek için "Yedek indir" düğmesini kullan.');
+    alert('Tarayıcı kayda izin vermedi. Değişiklikleri kaybetmemek için "HTML indir" düğmesini kullan.');
   }
   ciz();
 }
 
-/* ========== 4. YARDIMCILAR ========== */
+/* ========== 3. YARDIMCILAR ========== */
 const $ = id => document.getElementById(id);
 const el = (etiket, sinif, metin) => {
   const e = document.createElement(etiket);
@@ -431,6 +469,13 @@ function tiklanir(e, ac) {
     e.onclick = e.onkeydown = null;
   }
 }
+function dosyaIndir(icerik, ad, tur) {
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([icerik], { type: tur }));
+  a.download = ad;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 
 const iki = n => String(n).padStart(2, '0');
 const tarihOku = iso => { const [y, a, g] = iso.split('-').map(Number); return new Date(y, a - 1, g); };
@@ -453,7 +498,7 @@ function aralikMetni(bolum) {
 const tumDersler = () => veri.program.flatMap(s => s.gunler.flat());
 const tumSinavlar = () => [...veri.vize.haftalar, ...veri.final.haftalar].flatMap(h => h.gunler.flat());
 
-/* ========== 5. EKRANA ÇİZME ========== */
+/* ========== 4. EKRANA ÇİZME ========== */
 function dersIcerik(k) {
   const f = document.createDocumentFragment();
   f.append(el('div', 'ad', k.ad));
@@ -471,7 +516,7 @@ function sinavIcerik(k) {
 }
 function hucre(kayitlar, tip, ac, tarih) {
   const td = el('td');
-  if (tarih !== undefined) td.append(el('div', 'gun-tarih', tarih || ''));
+  if (tarih !== undefined) td.append(el('div', 'gun-tarih', tarih || '--.--.----'));
   if (!kayitlar.length) {
     if (tip === 'sinav') td.classList.add('orta');
     td.append(el('div', 'tire', duzenle ? '+' : '-'));
@@ -569,7 +614,7 @@ function ciz() {
   }));
 }
 
-/* ========== 6. DÜZENLEME PENCERESİ ========== */
+/* ========== 5. DÜZENLEME PENCERESİ ========== */
 const pencere = $('pencere');
 let sayac = 0;
 
@@ -753,20 +798,26 @@ function projeDuzenle(i) {
   });
 }
 
-/* ========== 7. DÜĞMELER VE BAŞLATMA ========== */
+/* ========== 6. DÜĞMELER VE BAŞLATMA ========== */
 $('pencereVazgec').onclick = () => pencere.close();
 $('saatEkle').onclick = () => saatDuzenle();
 $('projeEkle').onclick = () => projeDuzenle();
 $('vizeHaftaEkle').onclick = () => haftaEkle('vize');
 $('finalHaftaEkle').onclick = () => haftaEkle('final');
+$('duzenleDugme').onclick = () => { duzenle = !duzenle; ciz(); };
 
-$('indirDugme').onclick = () => {
-  const a = el('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(veri, null, 2)], { type: 'application/json' }));
-  a.download = 'veri.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+// Güncel bilgilerin içine gömülü olduğu yeni bir index.html üretir
+$('htmlDugme').onclick = () => {
+  const kopya = document.documentElement.cloneNode(true);
+  kopya.querySelector('#gomuluVeri').textContent =
+    '\n' + JSON.stringify(veri).replace(/</g, '\\u003c') + '\n';
+  kopya.querySelectorAll('tbody, #aciklama, #dersler, #pencereGovde').forEach(e => e.replaceChildren());
+  kopya.querySelector('body').classList.remove('duzenleme');
+  dosyaIndir('<!DOCTYPE html>\n' + kopya.outerHTML, 'index.html', 'text/html');
 };
+$('indirDugme').onclick = () =>
+  dosyaIndir(JSON.stringify(veri, null, 2), 'veri.json', 'application/json');
+
 $('yukleDugme').onclick = () => $('dosya').click();
 $('dosya').onchange = async o => {
   const dosya = o.target.files[0];
@@ -782,23 +833,20 @@ $('dosya').onchange = async o => {
   }
 };
 $('sifirlaDugme').onclick = () => {
-  if (!confirm('Bu tarayıcıda yaptığın tüm değişiklikler silinsin mi? Önce yedek almak isteyebilirsin.')) return;
+  if (!confirm('Tarayıcıdaki değişiklikler silinip HTML dosyasına gömülü bilgilere dönülsün mü?')) return;
   try { localStorage.removeItem(ANAHTAR); } catch {}
   location.reload();
 };
 
-Object.entries(RENKLER).forEach(([renk, ad]) => {
+$('aciklama').replaceChildren(...Object.entries(RENKLER).map(([renk, ad]) => {
   const d = el('div');
   d.dataset.renk = renk;
   d.append(el('span', 'nokta'), el('span', '', ad));
-  $('aciklama').append(d);
-});
+  return d;
+}));
 
-(async () => {
-  veri = await yukle();
-  $('duzenleDugme').onclick = () => { duzenle = !duzenle; ciz(); };
-  ciz();
-})();
+veri = yukle();
+ciz();
 </script>
 </body>
 </html>
